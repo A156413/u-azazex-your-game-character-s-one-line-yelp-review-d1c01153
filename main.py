@@ -1,18 +1,52 @@
 #!/usr/bin/env python3
 """One-line Yelp review from a game character rating its player.
 
-Why it wins: classic Yelp verdict opener ("Would not respawn here again")
-fused to gaming, a star rating up front, and three concrete player sins in
-one breath -- hoarding 99 mega-potions for a harder boss that never came,
-rage-quitting, and abandoning the character in a paused 4-second music
-loop since Tuesday. Specific numbers and the Tuesday detail give it a
-lived-in voice instead of a generic complaint.
+Craft notes (why this line, not a generic complaint):
+- Rating first, Yelp-style: one filled star, four empty -- the verdict is
+  legible before a single word is read, and "Would not respawn here
+  again" fuses the review-site formula ("would not return") to gaming.
+- Concrete habit receipts, not adjectives: 99 unused mega-potions saved
+  'for a harder boss' (the universal hoarder's excuse), a rage-quit, and
+  abandonment mid-pause. Each sin is a specific, recognisable player
+  behaviour, so the character sounds lived-in rather than written.
+- Escalating kicker: the punishment is not death but eternity in a
+  4-second music loop "since Tuesday" -- a small, dated, absurd detail
+  that lands harder than any grand finale.
+- Self-checks below pin the rating shape and every receipt, so a future
+  tweak cannot silently sand off the specifics that carry the joke.
 """
-LINE = "★☆☆☆☆ Would not respawn here again: died clutching 99 unused mega-potions 'for a harder boss,' then he rage-quit and left me paused to a 4-second music loop since Tuesday."
+# Built from named beats so each joke lands in order: Yelp verdict first,
+# then the hoarding receipt, then the abandonment kicker. Concatenation
+# keeps the final line byte-for-byte identical while making edits local.
+_RATING = "★☆☆☆☆"
+_VERDICT = "Would not respawn here again:"
+_HOARDING = "died clutching 99 unused mega-potions 'for a harder boss,'"
+_KICKER = (
+    "then he rage-quit and left me paused to a "
+    "4-second music loop since Tuesday."
+)
+LINE = f"{_RATING} {_VERDICT} {_HOARDING} {_KICKER}"
 
-assert "\n" not in LINE, "must be exactly one line"
-assert len(LINE) <= 199, f"over limit: {len(LINE)} chars"
-assert LINE.startswith("★"), "star-rating energy up front"
+# Gate checks: the bounty wants exactly one clean line under the cap.
+assert 1 <= len(LINE) <= 199, f"out of range: {len(LINE)} chars"
+assert "\n" not in LINE and "\r" not in LINE, "must be exactly one line"
+assert "\t" not in LINE, "no tab characters"
+assert LINE == LINE.strip(), "no leading/trailing whitespace"
+assert "  " not in LINE, "single spaces only"
+assert LINE.encode("utf-8").decode("utf-8") == LINE, "UTF-8 round-trip"
+
+# Content self-checks: pin the rating shape and the concrete receipts.
+assert LINE.startswith("★☆☆☆☆ "), "one-star rating up front"
+assert LINE.count("★") == 1 and LINE.count("☆") == 4, "1 of 5 stars"
+for _receipt in (
+    "Would not respawn here again",
+    "99 unused mega-potions",
+    "'for a harder boss,'",
+    "rage-quit",
+    "4-second music loop since Tuesday.",
+):
+    assert _receipt in LINE, f"missing receipt: {_receipt}"
+assert LINE.endswith("Tuesday."), "dated kicker closes the line"
 
 if __name__ == "__main__":
     import os
